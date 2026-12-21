@@ -22,6 +22,18 @@ class MapMemoryNode : public rclcpp::Node {
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
     rclcpp::Publisher<nav_msgs::msg::OccupancyGrid>::SharedPtr map_pub_;
     rclcpp::TimerBase::SharedPtr timer_;
+
+    nav_msgs::msg::OccupancyGrid latest_costmap_;
+    bool have_costmap_ = false;
+    bool have_odom_ = false;
+    bool should_update_ = false;
+
+    double robot_x_ = 0.0;
+    double robot_y_ = 0.0;
+    double robot_yaw_ = 0.0;
+    double last_x_ = 0.0;
+    double last_y_ = 0.0;
+    const double distance_threshold_ = 1.5;
 };
 
 #endif 
