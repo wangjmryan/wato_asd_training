@@ -19,12 +19,23 @@ void CostmapNode::publishMessage() {
 }
 
 void CostmapNode::laserCallback(const sensor_msgs::msg::LaserScan::SharedPtr scan) {
-  // log angle_min
-  RCLCPP_INFO(this->get_logger(), "angle_min: %f", scan->angle_min);
-  // log angle_increment
-  RCLCPP_INFO(this->get_logger(), "angle_increment: %f", scan->angle_increment);
-  // scan->ranges.size()
-  RCLCPP_INFO(this->get_logger(), "ranges size: %zu", scan->ranges.size());
+  costmap_.initializeCostmap();
+
+  int marked = 0;
+  for (size_t i = 0; i < scan->ranges.size(); ++i) {
+    double angle = scan->angle_min + i * scan->angle_increment;
+    double range = scan->ranges[i];
+
+    if (range < scan->range_max && range > scan->range_min) {
+      int x_grid, y_grid;
+      if (costmap_.convertToGrid(range, angle, x_grid, y_grid)) {
+        costmap_.markObstacle(x_grid, y_grid);
+        ++marked;
+      }
+    }
+  }
+
+  RCLCPP_INFO(this->get_logger(), "marked %d obstacle cells", marked);
 }
  
 int main(int argc, char ** argv)
