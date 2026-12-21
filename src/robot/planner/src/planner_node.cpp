@@ -64,6 +64,8 @@ void PlannerNode::timerCallback()
   } else if ((this->now() - goal_time_).seconds() > GOAL_TIMEOUT) {
     RCLCPP_WARN(this->get_logger(), "Gave up on goal (timeout)");
     stopPlanning();
+  } else {
+    makePlan();
   }
 }
 
