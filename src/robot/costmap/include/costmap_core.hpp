@@ -18,6 +18,7 @@ class CostmapCore {
 
     void initializeCostmap();
     void markObstacle(int x_grid, int y_grid);
+    void inflateObstacles();
 
   private:
     rclcpp::Logger logger_;
@@ -28,6 +29,9 @@ class CostmapCore {
 
     // storage for costmap
     std::vector<int8_t> grid_;
+
+    double inflation_radius_ = 1.0;
+    int max_cost_ = 100;
 
 };
 

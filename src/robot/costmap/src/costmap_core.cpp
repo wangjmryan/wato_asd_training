@@ -28,4 +28,39 @@ void CostmapCore::markObstacle(int x_grid, int y_grid) {
     grid_[y_grid * width_ + x_grid] = 100;
 }
 
+void CostmapCore::inflateObstacles() {
+  int radius_cells = static_cast<int>(inflation_radius_ / resolution_);
+
+  for (int y = 0; y < height_; ++y) {
+    for (int x = 0; x < width_; ++x) {
+      if (grid_[y * width_ + x] != 100) continue;
+
+      for (int dy = -radius_cells; dy <= radius_cells; ++dy) {
+        for (int dx = -radius_cells; dx <= radius_cells; ++dx) {
+          int nx = x + dx;
+          int ny = y + dy;
+
+          // skip cells that are off the grid
+          if (nx < 0 || nx >= width_ || ny < 0 || ny >= height_) continue;
+
+          // distance from the obstacle in metres (pythagorean thm)
+          double distance = std::sqrt(dx * dx + dy * dy) * resolution_;
+
+          // skip cells beyond the inflation radius
+          if (distance > inflation_radius_) continue;
+
+          // cost fades linearly from max_cost_ at the obstacle to 0 at the radius
+          int cost = static_cast<int>(max_cost_ * (1.0 - distance / inflation_radius_));
+
+          // keep the higher cost
+          int index = ny * width_ + nx;
+          if (cost > grid_[index]) {
+            grid_[index] = static_cast<int8_t>(cost);
+          }
+        }
+      }
+    }
+  }
+}
+
 }
