@@ -8,6 +8,7 @@ CostmapNode::CostmapNode() : Node("costmap"), costmap_(robot::CostmapCore(this->
   string_pub_ = this->create_publisher<std_msgs::msg::String>("/test_topic", 10);
   timer_ = this->create_wall_timer(std::chrono::milliseconds(500), std::bind(&CostmapNode::publishMessage, this));
   laser_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>("/lidar", 10, std::bind(&CostmapNode::laserCallback, this, std::placeholders::_1));
+  costmap_pub_ = this->create_publisher<nav_msgs::msg::OccupancyGrid>("/costmap", 10);
 }
  
 // Define the timer to publish a message every 500ms
@@ -35,9 +36,27 @@ void CostmapNode::laserCallback(const sensor_msgs::msg::LaserScan::SharedPtr sca
     }
   }
 
+  costmap_.inflateObstacles();
+
+  nav_msgs::msg::OccupancyGrid msg;
+  msg.header.stamp = scan->header.stamp;
+  msg.header.frame_id = scan->header.frame_id;
+
+  msg.info.resolution = costmap_.getResolution();
+  msg.info.width = costmap_.getWidth();
+  msg.info.height = costmap_.getHeight();
+
+  msg.info.origin.position.x = -costmap_.getWidth() * costmap_.getResolution() / 2.0;
+  msg.info.origin.position.y = -costmap_.getHeight() * costmap_.getResolution() / 2.0;
+  msg.info.origin.orientation.w = 1.0;
+
+  msg.data = costmap_.getGrid();
+
+  costmap_pub_->publish(msg);
+
   RCLCPP_INFO(this->get_logger(), "marked %d obstacle cells", marked);
 }
- 
+
 int main(int argc, char ** argv)
 {
   rclcpp::init(argc, argv);

@@ -20,6 +20,11 @@ class CostmapCore {
     void markObstacle(int x_grid, int y_grid);
     void inflateObstacles();
 
+    const std::vector<int8_t>& getGrid() const { return grid_; }
+    double getResolution() const { return resolution_; }
+    int getWidth() const { return width_; }
+    int getHeight() const { return height_; }
+
   private:
     rclcpp::Logger logger_;
 
