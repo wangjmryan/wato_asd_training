@@ -2,6 +2,8 @@
 #define COSTMAP_CORE_HPP_
 
 #include "rclcpp/rclcpp.hpp"
+#include <vector>
+#include <cstdint>
 
 namespace robot
 {
@@ -14,12 +16,18 @@ class CostmapCore {
     // coverts lidar reading to grid cell indices, false if off grid
     bool convertToGrid(double range, double angle, int &x_grid, int &y_grid);
 
+    void initializeCostmap();
+    void markObstacle(int x_grid, int y_grid);
+
   private:
     rclcpp::Logger logger_;
 
     double resolution_ = 0.1;
     int width_ = 300;
     int height_ = 300;
+
+    // storage for costmap
+    std::vector<int8_t> grid_;
 
 };
 
