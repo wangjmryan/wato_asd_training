@@ -35,7 +35,7 @@ class CostmapCore {
     // storage for costmap
     std::vector<int8_t> grid_;
 
-    double inflation_radius_ = 1.0;
+    double inflation_radius_ = 1.5;
     int max_cost_ = 100;
 
 };

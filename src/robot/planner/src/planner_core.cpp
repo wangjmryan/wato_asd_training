@@ -9,7 +9,7 @@ namespace robot
 namespace
 {
 // squares with this cost or higher count as walls
-constexpr int WALL_COST = 50;
+constexpr int WALL_COST = 40;
 // how strongly the path avoids squares that are near walls
 constexpr double COST_WEIGHT = 3.0;
 
