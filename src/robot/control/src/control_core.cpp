@@ -8,9 +8,9 @@ namespace robot
 
 namespace
 {
-constexpr double LOOKAHEAD = 1.0;       // L, metres
-constexpr double SPEED = 0.5;           // v, m/s
-constexpr double MAX_TURN = 1.0;        // rad/s
+constexpr double LOOKAHEAD = 1.3;       // L, metres
+constexpr double SPEED = 0.8;           // v, m/s
+constexpr double MAX_TURN = 1.5;        // rad/s
 constexpr double GOAL_TOLERANCE = 0.15; // metres
 constexpr double TURN_IN_PLACE = 1.0;   // radians off target (about 57 degrees)
 
@@ -59,10 +59,13 @@ Command ControlCore::follow(
     return {0.0, side >= 0.0 ? MAX_TURN : -MAX_TURN};
   }
 
+  // slow down near the goal
+  const double speed = std::clamp(0.5 * distance(position, path.back()), 0.15, SPEED);
+
   // w = v * 2 * side / L^2
   const double curvature = 2.0 * side / (ahead * ahead + side * side);
-  const double turn = std::clamp(SPEED * curvature, -MAX_TURN, MAX_TURN);
-  return {SPEED, turn};
+  const double turn = std::clamp(speed * curvature, -MAX_TURN, MAX_TURN);
+  return {speed, turn};
 }
 
 }  

@@ -36,7 +36,7 @@ class MapMemoryNode : public rclcpp::Node {
     double scan_yaw_ = 0.0;
     double last_x_ = 0.0;
     double last_y_ = 0.0;
-    const double distance_threshold_ = 1.5;
+    const double distance_threshold_ = 0.75;
 };
 
 #endif 
