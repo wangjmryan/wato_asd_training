@@ -11,7 +11,7 @@ namespace
 constexpr double LOOKAHEAD = 1.0;       // L, metres
 constexpr double SPEED = 0.5;           // v, m/s
 constexpr double MAX_TURN = 1.0;        // rad/s
-constexpr double GOAL_TOLERANCE = 0.3;  // metres
+constexpr double GOAL_TOLERANCE = 0.15; // metres
 constexpr double TURN_IN_PLACE = 1.0;   // radians off target (about 57 degrees)
 
 double distance(const Point2D &a, const Point2D &b)

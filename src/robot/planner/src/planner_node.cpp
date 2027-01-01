@@ -6,7 +6,7 @@
 
 namespace
 {
-  constexpr double GOAL_TOLERANCE = 0.5;   // metres
+  constexpr double GOAL_TOLERANCE = 0.3;   // metres
   constexpr double GOAL_TIMEOUT = 120.0;   // seconds
 }
 
