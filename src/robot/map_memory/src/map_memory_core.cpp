@@ -6,7 +6,7 @@ namespace robot
 {
 
 MapMemoryCore::MapMemoryCore(const rclcpp::Logger& logger) : logger_(logger) {
-  map_.assign(width_ * height_, 0);
+  map_.assign(width_ * height_, -1);  // -1 = unknown
 }
   
 
@@ -23,11 +23,14 @@ void MapMemoryCore::integrateCostmap(const nav_msgs::msg::OccupancyGrid& costmap
   for (int cy = 0; cy < ch; ++cy) {
     for (int cx = 0; cx < cw; ++cx) {
       int value = costmap.data[cy * cw + cx];
-      if (value <= 0) continue;
+      if (value < 0) continue;
 
       // cell position in the robot's frame (meters)
       double xr = ox + (cx + 0.5) * res;
       double yr = oy + (cy + 0.5) * res;
+
+      // only trust free space within 3 m of the robot
+      if (value == 0 && std::sqrt(xr * xr + yr * yr) > 3.0) continue;
 
       // rotate by the heading and add the robot's position
       double xw = robot_x + xr * cos_yaw - yr * sin_yaw;
