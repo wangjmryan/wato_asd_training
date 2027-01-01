@@ -27,10 +27,11 @@ class MapMemoryCore {
     rclcpp::Logger logger_;
 
     double resolution_ = 0.2;
-    int width_ = 200;
-    int height_ = 200;
-    double origin_x_ = -20.0;
-    double origin_y_ = -20.0;
+    // 31 m x 31 m, just covers the walled arena
+    int width_ = 155;
+    int height_ = 155;
+    double origin_x_ = -15.5;
+    double origin_y_ = -15.5;
     std::vector<int8_t> map_;
 };
 
