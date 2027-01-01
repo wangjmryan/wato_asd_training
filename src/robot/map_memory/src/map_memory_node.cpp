@@ -11,7 +11,13 @@ MapMemoryNode::MapMemoryNode() : Node("map_memory"), map_memory_(robot::MapMemor
 }
 
 void MapMemoryNode::costmapCallback(const nav_msgs::msg::OccupancyGrid::SharedPtr msg) {
+  if (!have_odom_) return;
+
+  // remember where the robot was when this costmap arrived
   latest_costmap_ = *msg;
+  scan_x_ = robot_x_;
+  scan_y_ = robot_y_;
+  scan_yaw_ = robot_yaw_;
   have_costmap_ = true;
 }
 
@@ -32,9 +38,9 @@ void MapMemoryNode::odomCallback(const nav_msgs::msg::Odometry::SharedPtr msg) {
 
 void MapMemoryNode::timerCallback() {
     if (should_update_ && have_costmap_ && have_odom_) {
-    map_memory_.integrateCostmap(latest_costmap_, robot_x_, robot_y_, robot_yaw_);
-    last_x_ = robot_x_;
-    last_y_ = robot_y_;
+    map_memory_.integrateCostmap(latest_costmap_, scan_x_, scan_y_, scan_yaw_);
+    last_x_ = scan_x_;
+    last_y_ = scan_y_;
     should_update_ = false;
   }
 
