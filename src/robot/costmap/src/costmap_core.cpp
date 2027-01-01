@@ -1,5 +1,6 @@
 #include "costmap_core.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace robot
@@ -21,7 +22,27 @@ bool CostmapCore::convertToGrid(double range, double angle, int &x_grid, int &y_
 }
 
 void CostmapCore::initializeCostmap() {
-    grid_.assign(width_ * height_, 0);
+    grid_.assign(width_ * height_, -1);  // -1 = unknown
+}
+
+void CostmapCore::markFreeSpace(const std::vector<float>& ranges, double angle_min, double angle_increment, double range_max) {
+  for (int y = 0; y < height_; ++y) {
+    for (int x = 0; x < width_; ++x) {
+      // cell position relative to the lidar (meters)
+      double dx = (x - width_ / 2) * resolution_;
+      double dy = (y - height_ / 2) * resolution_;
+
+      // which beam points at this cell?
+      int beam = static_cast<int>(std::round((std::atan2(dy, dx) - angle_min) / angle_increment));
+      if (beam < 0 || beam >= static_cast<int>(ranges.size())) continue;
+
+      // free if the beam went past this cell before hitting something
+      double range = std::min(static_cast<double>(ranges[beam]), range_max);
+      if (std::sqrt(dx * dx + dy * dy) < range) {
+        grid_[y * width_ + x] = 0;
+      }
+    }
+  }
 }
 
 void CostmapCore::markObstacle(int x_grid, int y_grid) {
@@ -54,7 +75,7 @@ void CostmapCore::inflateObstacles() {
 
           // keep the higher cost
           int index = ny * width_ + nx;
-          if (cost > grid_[index]) {
+          if (cost > 0 && cost > grid_[index]) {
             grid_[index] = static_cast<int8_t>(cost);
           }
         }

@@ -17,6 +17,8 @@ class CostmapCore {
     bool convertToGrid(double range, double angle, int &x_grid, int &y_grid);
 
     void initializeCostmap();
+    // marks cells the lidar can see through as free
+    void markFreeSpace(const std::vector<float>& ranges, double angle_min, double angle_increment, double range_max);
     void markObstacle(int x_grid, int y_grid);
     void inflateObstacles();
 

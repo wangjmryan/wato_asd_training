@@ -10,6 +10,7 @@ CostmapNode::CostmapNode() : Node("costmap"), costmap_(robot::CostmapCore(this->
  
 void CostmapNode::laserCallback(const sensor_msgs::msg::LaserScan::SharedPtr scan) {
   costmap_.initializeCostmap();
+  costmap_.markFreeSpace(scan->ranges, scan->angle_min, scan->angle_increment, scan->range_max);
 
   for (size_t i = 0; i < scan->ranges.size(); ++i) {
     double angle = scan->angle_min + i * scan->angle_increment;

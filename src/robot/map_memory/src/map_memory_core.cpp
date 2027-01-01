@@ -29,9 +29,6 @@ void MapMemoryCore::integrateCostmap(const nav_msgs::msg::OccupancyGrid& costmap
       double xr = ox + (cx + 0.5) * res;
       double yr = oy + (cy + 0.5) * res;
 
-      // only trust free space within 3 m of the robot
-      if (value == 0 && std::sqrt(xr * xr + yr * yr) > 3.0) continue;
-
       // rotate by the heading and add the robot's position
       double xw = robot_x + xr * cos_yaw - yr * sin_yaw;
       double yw = robot_y + xr * sin_yaw + yr * cos_yaw;
